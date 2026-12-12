@@ -1,18 +1,11 @@
 # AGENTS.md: rules for AI in this project
 
-<!-- HOW TO FILL THIS FILE
-Write short, clear rules. AI reads this file before every task.
-Replace every "Write here" line. Look at the assignment, Part 6, for examples.
-Write rules about HOW to work. Do not write features here: features go in specs. -->
-
 ## 1. About the project
-<!-- 2 or 3 lines: what is this app, and who uses it? -->
-Write here
+A web app for a welfare desk in Karachi. Volunteers register families and give free monthly ration. A supervisor checks the difficult ("review") cases.
 
 ## 2. Tech and folders
-<!-- Which tools? Which folder holds what? -->
 - Next.js (App Router) with TypeScript. Tests with Vitest.
-- Write here: what goes in app/, lib/, tests/ and specs/
+- `app/` holds pages only. `lib/` holds business rules only. `tests/` holds the automated tests. `specs/` holds spec, plan and tasks for each feature.
 
 ## 3. Commands
 - Install: `npm install`
@@ -21,28 +14,43 @@ Write here
 - Check the build: `npm run build`
 
 ## 4. How we work
-<!-- The order AI must follow. Example: read the spec first, one task at a time, stop after each task. -->
-- Write here
+- Read the feature's spec.md, plan.md and tasks.md before writing anything.
+- Do one task at a time, then stop and say how to check it.
+- Write the tests before the code, and run them to see them fail first.
+- Never write feature code before its spec, plan and tasks are committed.
+- Tick a task in tasks.md only when its "Done when" check passes.
 
 ## 5. Code rules
-<!-- Example: keep business rules in lib/ only. Small functions. Simple names. -->
-- Write here
+- Business rules go in `lib/` only. Pages in `app/` call them and never hold rules themselves.
+- Keep every name, input and output in `lib/ration-desk.ts` exactly as it is.
+- Small functions with clear names. One job each. No clever shortcuts.
+- Every action returns a result. `lib/` never shows anything on the screen.
+- No new library without asking.
 
 ## 6. Testing rules
-<!-- Example: every rule in the spec has a test. Never delete or skip a test to make it pass. -->
-- Write here
+- Every acceptance criterion in the spec has one test, named with its ID, like "R8-a: ...".
+- Test the limits: exactly at, just below and just above.
+- Never delete a test, never add `.skip` or `.only`, never change an expected answer to make a test pass.
+- A new test must fail before the code exists. A test that passes straight away checks nothing.
+- Keep `tests/setup.test.ts` as it is.
 
 ## 7. Git rules
-<!-- Example: one branch per feature. Never push straight to main. Commit message style. -->
-- Write here
+- Never commit to main. One branch per feature, like `feature/01-families`.
+- Commit after every task, with a short message that names the task.
+- Everything reaches main through a pull request, and the checks must be green first.
+- Never force push and never rewrite history.
+- Run `npm test` and `npm run build` before pushing.
 
 ## 8. Safety and data
-<!-- Example: made-up data only. Never show a full CNIC. Ask before installing a package or deleting a file. -->
-- Write here
+- Made-up names, CNICs and phone numbers only. Never a real person's details.
+- Never show a full CNIC on the screen. Show it masked.
+- Never commit `.env.local` or any secret.
+- Ask before installing a package, deleting a file, or running a command you do not understand.
 
 ## 9. A task is done when
-<!-- Your checklist. Example: tests pass, build passes, tasks.md ticked. -->
-- Write here
+- `npm test` and `npm run build` both pass.
+- The task is ticked in tasks.md and committed.
+- spec.md, plan.md and the code still agree.
 
 ## 10. Function names (do not change)
 The lead's tests use these. They are written in `lib/ration-desk.ts`.
