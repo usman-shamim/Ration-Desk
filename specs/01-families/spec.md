@@ -27,6 +27,8 @@ Volunteers at the welfare desk register each family once, so the same family can
 
 ## 4. Acceptance criteria
 - R1-a: Given a new desk, when we register a family with an empty name, then it is refused and nothing is saved.
+- R1-b: Given a new desk, when the name is only spaces ("   "), then it is refused and nothing is saved.
+- R1-c: Given a new desk, when the name is "  Rashid Ali  ", then it is saved as "Rashid Ali".
 - R2-a: Given a new desk, when the CNIC is 42101-1234567, then it is refused.
 - R2-b: Given a new desk, when the CNIC is 42101-1234567-11, then it is refused.
 - R2-c: Given a new desk, when the CNIC is 4210112345671, then it is refused.
