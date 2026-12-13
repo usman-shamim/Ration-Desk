@@ -53,9 +53,26 @@ export type RationDesk = {
   getData(): DeskData;
 };
 
+const CNIC_SHAPE = /^\d{5}-\d{7}-\d$/;
+const PHONE_SHAPE = /^03\d{9}$/;
+
+type SavedData = { families: Family[] };
+
 /** Hides the middle of a CNIC: "42101-1234567-1" becomes "42101-*******-1". */
 export function maskCnic(cnic: string): string {
-  throw new Error("Not built yet");
+  const parts = cnic.match(/^(\d{5})-\d{7}-(\d)$/);
+  return parts ? `${parts[1]}-*******-${parts[2]}` : cnic;
+}
+
+function statusFor(income: number, members: number): Status {
+  const perPerson = income / members;
+  if (perPerson <= 8000) return "eligible";
+  if (perPerson <= 12000) return "review";
+  return "not_eligible";
+}
+
+function fail(error: string): Fail {
+  return { ok: false, error };
 }
 
 /**
@@ -63,5 +80,59 @@ export function maskCnic(cnic: string): string {
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  throw new Error("Not built yet");
+  const savedFamilies = (saved as Partial<SavedData> | undefined)?.families;
+  const families: Family[] = Array.isArray(savedFamilies)
+    ? savedFamilies.map((family) => ({ ...family }))
+    : [];
+
+  return {
+    registerFamily(input) {
+      const name = input.name.trim();
+      if (name === "") return fail("Enter the name of the head of the family.");
+      if (!CNIC_SHAPE.test(input.cnic)) return fail("CNIC must look like 42101-1234567-1.");
+      if (!PHONE_SHAPE.test(input.phone)) return fail("Phone must be 11 digits and start with 03.");
+      if (!(AREAS as readonly string[]).includes(input.area)) return fail("Choose one of the five areas.");
+      if (!Number.isInteger(input.members) || input.members < 1 || input.members > 20) {
+        return fail("Family members must be a whole number from 1 to 20.");
+      }
+      if (!Number.isInteger(input.income) || input.income < 0) {
+        return fail("Income must be a whole number of rupees.");
+      }
+      if (families.some((family) => family.cnic === input.cnic)) {
+        return fail("This CNIC is already registered.");
+      }
+
+      const status = statusFor(input.income, input.members);
+      families.push({ ...input, name, status });
+      return { ok: true, status };
+    },
+
+    getFamily(cnic) {
+      return families.find((family) => family.cnic === cnic);
+    },
+
+    addStock() {
+      throw new Error("Not built yet");
+    },
+
+    getStock() {
+      throw new Error("Not built yet");
+    },
+
+    getLowStockItems() {
+      throw new Error("Not built yet");
+    },
+
+    distribute() {
+      throw new Error("Not built yet");
+    },
+
+    getMonthlyReport() {
+      throw new Error("Not built yet");
+    },
+
+    getData() {
+      return { families: families.map((family) => ({ ...family })) };
+    },
+  };
 }
