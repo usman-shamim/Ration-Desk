@@ -1,8 +1,12 @@
 export default function Home() {
   return (
     <main>
+      <nav>
+        <a href="/">Home</a> · <a href="/families">Families</a>
+      </nav>
+
       <h1>Ration Desk</h1>
-      <p>Not built yet. First write AGENTS.md, then the spec for your first feature.</p>
+      <p>Use the menu to register families and give monthly ration.</p>
     </main>
   );
 }
