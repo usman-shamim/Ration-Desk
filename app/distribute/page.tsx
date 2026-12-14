@@ -77,7 +77,7 @@ export default function DistributePage() {
     <main>
       <nav>
         <a href="/">Home</a> · <a href="/families">Families</a> · <a href="/stock">Stock</a> ·{" "}
-        <a href="/distribute">Distribution</a>
+        <a href="/distribute">Distribution</a> · <a href="/report">Report</a>
       </nav>
 
       <h1>Distribution day</h1>

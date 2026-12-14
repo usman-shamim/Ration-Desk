@@ -77,6 +77,24 @@ function emptyStock(): Record<Item, number> {
   return { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
 }
 
+function csvValue(value: string): string {
+  return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+}
+
+/** The report as a CSV file (R26). The CNIC is masked, so a downloaded file never carries a full one. */
+export function monthlyReportCsv(month: string, report: MonthlyReport): string {
+  const lines: string[] = [];
+  lines.push(`Month,${csvValue(month)}`);
+  lines.push(`Families served,${report.familiesServed}`);
+  lines.push("Area,Families served");
+  for (const area of AREAS) lines.push(`${csvValue(area)},${report.byArea[area]}`);
+  lines.push("Item,Used");
+  for (const item of ITEMS) lines.push(`${item},${report.stockUsed[item]}`);
+  lines.push("CNIC");
+  for (const cnic of report.notServed) lines.push(csvValue(maskCnic(cnic)));
+  return lines.join("\n");
+}
+
 /** Hides the middle of a CNIC: "42101-1234567-1" becomes "42101-*******-1". */
 export function maskCnic(cnic: string): string {
   const parts = cnic.match(/^(\d{5})-\d{7}-(\d)$/);
@@ -197,8 +215,29 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return { ok: true, slip, package: rationPackage };
     },
 
-    getMonthlyReport() {
-      throw new Error("Not built yet");
+    getMonthlyReport(month) {
+      const byArea: Record<Area, number> = {
+        "Naya Nazimabad": 0,
+        Orangi: 0,
+        Korangi: 0,
+        Lyari: 0,
+        Malir: 0,
+      };
+      const stockUsed = emptyStock();
+      const served = rations.filter((ration) => ration.date.slice(0, 7) === month);
+
+      for (const ration of served) {
+        const family = families.find((item) => item.cnic === ration.cnic);
+        if (family) byArea[family.area as Area] += 1;
+        for (const item of ITEMS) stockUsed[item] += ration.package[item];
+      }
+
+      const notServed = families
+        .filter((family) => family.status === "eligible")
+        .filter((family) => !served.some((ration) => ration.cnic === family.cnic))
+        .map((family) => family.cnic);
+
+      return { familiesServed: served.length, byArea, stockUsed, notServed };
     },
 
     getData() {
