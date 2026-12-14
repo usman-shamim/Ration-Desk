@@ -51,10 +51,18 @@ describe("Feature 1: Families", () => {
     expect(result.ok).toBe(false);
   });
 
-  it("R2-c: a CNIC without dashes is refused", () => {
+  it("R2-c: a CNIC typed without dashes is saved with dashes", () => {
     const desk = createRationDesk();
     const result = desk.registerFamily({ ...validInput(), cnic: "4210112345671" });
-    expect(result.ok).toBe(false);
+    expect(result.ok).toBe(true);
+    expect(desk.getFamily("42101-1234567-1")?.cnic).toBe("42101-1234567-1");
+  });
+
+  it("R2-d: a CNIC typed with spaces is saved with dashes", () => {
+    const desk = createRationDesk();
+    const result = desk.registerFamily({ ...validInput(), cnic: "42101 1234567 1" });
+    expect(result.ok).toBe(true);
+    expect(desk.getFamily("42101-1234567-1")?.cnic).toBe("42101-1234567-1");
   });
 
   it("R3-a: a phone with 10 digits is refused", () => {
@@ -127,6 +135,14 @@ describe("Feature 1: Families", () => {
     const desk = createRationDesk();
     desk.registerFamily(validInput());
     const second = desk.registerFamily(validInput());
+    expect(second.ok).toBe(false);
+    expect(familiesOf(desk)).toHaveLength(1);
+  });
+
+  it("R7-b: the same CNIC typed without dashes is still a duplicate", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(validInput());
+    const second = desk.registerFamily({ ...validInput(), cnic: "4210112345671" });
     expect(second.ok).toBe(false);
     expect(familiesOf(desk)).toHaveLength(1);
   });
