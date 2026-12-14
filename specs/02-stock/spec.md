@@ -44,15 +44,15 @@ The desk keeps flour, rice, sugar, oil and daal. Volunteers add what arrives, an
 - Stock saved with getData brings the same amounts back after a refresh.
 
 ## 6. Not included
-- Removing stock by hand, or correcting a wrong entry (asked, not answered yet).
+- Removing stock by hand, or correcting a wrong entry (the client said no correction in this version).
 - Buying or ordering stock.
 - Different packages from the client.
 
 ## 7. Questions and client answers
 | Question | Client's answer |
 |---|---|
-| At what quantity is an item "running low", and is exactly that quantity still a warning? | Assumed until the client answers: less than one Small package (flour 10, rice 5, sugar 2, oil 2, daal 2); exactly that amount is not low. |
-| Can a wrong stock entry be corrected, and by whom? | (to ask) |
+| At what quantity is an item "running low", and is exactly that quantity still a warning? | Less than one Small package (flour 10, rice 5, sugar 2, oil 2, daal 2). Exactly that amount is not a warning. |
+| Can a wrong stock entry be corrected, and by whom? | No. Stock cannot be corrected in this version; the volunteer adds the right amount again. |
 
 ## 8. Change log
 - v1 (2026-12-12): first version

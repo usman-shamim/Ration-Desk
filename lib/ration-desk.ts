@@ -59,7 +59,14 @@ const PHONE_SHAPE = /^03\d{9}$/;
 const SMALL_PACKAGE: Record<Item, number> = { flour: 10, rice: 5, sugar: 2, oil: 2, daal: 2 };
 const LARGE_PACKAGE: Record<Item, number> = { flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 };
 
-type SavedData = { families: Family[]; stock: Record<Item, number> };
+type Ration = { slip: string; cnic: string; date: string; package: Record<Item, number> };
+
+type SavedData = {
+  families: Family[];
+  stock: Record<Item, number>;
+  rations: Ration[];
+  slipCount: number;
+};
 
 /** What a family of this size gets (R13). */
 export function packageFor(members: number): Record<Item, number> {
@@ -112,6 +119,14 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     if (typeof value === "number") stock[item] = value;
   }
 
+  const savedRations = (saved as Partial<SavedData> | undefined)?.rations;
+  const rations: Ration[] = Array.isArray(savedRations)
+    ? savedRations.map((ration) => ({ ...ration, package: { ...ration.package } }))
+    : [];
+
+  const savedSlipCount = (saved as Partial<SavedData> | undefined)?.slipCount;
+  let slipCount = typeof savedSlipCount === "number" ? savedSlipCount : 0;
+
   return {
     registerFamily(input) {
       const name = input.name.trim();
@@ -157,8 +172,29 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return ITEMS.filter((item) => stock[item] < SMALL_PACKAGE[item]);
     },
 
-    distribute() {
-      throw new Error("Not built yet");
+    distribute(cnic, date) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Date must look like 2026-12-14.");
+
+      const family = families.find((item) => item.cnic === formatCnic(cnic));
+      if (!family) return fail("This CNIC is not registered.");
+      if (family.status === "review") return fail("This family is under review. No ration yet.");
+      if (family.status === "not_eligible") return fail("This family is not eligible for ration.");
+
+      const month = date.slice(0, 7);
+      if (rations.some((ration) => ration.cnic === family.cnic && ration.date.slice(0, 7) === month)) {
+        return fail("This family already got ration this month.");
+      }
+
+      const rationPackage = packageFor(family.members);
+      if (ITEMS.some((item) => stock[item] < rationPackage[item])) {
+        return fail("Not enough stock for this package.");
+      }
+
+      for (const item of ITEMS) stock[item] -= rationPackage[item];
+      slipCount += 1;
+      const slip = String(slipCount);
+      rations.push({ slip, cnic: family.cnic, date, package: rationPackage });
+      return { ok: true, slip, package: rationPackage };
     },
 
     getMonthlyReport() {
@@ -166,7 +202,12 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     },
 
     getData() {
-      return { families: families.map((family) => ({ ...family })), stock: { ...stock } };
+      return {
+        families: families.map((family) => ({ ...family })),
+        stock: { ...stock },
+        rations: rations.map((ration) => ({ ...ration, package: { ...ration.package } })),
+        slipCount,
+      };
     },
   };
 }
