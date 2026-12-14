@@ -64,6 +64,14 @@ export function maskCnic(cnic: string): string {
   return parts ? `${parts[1]}-*******-${parts[2]}` : cnic;
 }
 
+/** Adds the dashes to 13 typed digits. Anything else keeps its digits so the check can refuse it. */
+export function formatCnic(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  if (digits.length <= 5) return digits;
+  if (digits.length <= 12) return `${digits.slice(0, 5)}-${digits.slice(5)}`;
+  return `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}`;
+}
+
 function statusFor(income: number, members: number): Status {
   const perPerson = income / members;
   if (perPerson <= 8000) return "eligible";
@@ -88,8 +96,9 @@ export function createRationDesk(saved?: DeskData): RationDesk {
   return {
     registerFamily(input) {
       const name = input.name.trim();
+      const cnic = formatCnic(input.cnic);
       if (name === "") return fail("Enter the name of the head of the family.");
-      if (!CNIC_SHAPE.test(input.cnic)) return fail("CNIC must look like 42101-1234567-1.");
+      if (!CNIC_SHAPE.test(cnic)) return fail("CNIC must be 13 digits, like 42101-1234567-1.");
       if (!PHONE_SHAPE.test(input.phone)) return fail("Phone must be 11 digits and start with 03.");
       if (!(AREAS as readonly string[]).includes(input.area)) return fail("Choose one of the five areas.");
       if (!Number.isInteger(input.members) || input.members < 1 || input.members > 20) {
@@ -98,17 +107,18 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       if (!Number.isInteger(input.income) || input.income < 0) {
         return fail("Income must be a whole number of rupees.");
       }
-      if (families.some((family) => family.cnic === input.cnic)) {
+      if (families.some((family) => family.cnic === cnic)) {
         return fail("This CNIC is already registered.");
       }
 
       const status = statusFor(input.income, input.members);
-      families.push({ ...input, name, status });
+      families.push({ ...input, name, cnic, status });
       return { ok: true, status };
     },
 
     getFamily(cnic) {
-      return families.find((family) => family.cnic === cnic);
+      const normalized = formatCnic(cnic);
+      return families.find((family) => family.cnic === normalized);
     },
 
     addStock() {

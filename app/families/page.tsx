@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AREAS, createRationDesk, maskCnic } from "@/lib/ration-desk";
+import { AREAS, createRationDesk, formatCnic, maskCnic } from "@/lib/ration-desk";
 import type { Family, FamilyInput, Status } from "@/lib/ration-desk";
 
 const STORAGE_KEY = "ration-desk";
@@ -92,7 +92,7 @@ export default function FamiliesPage() {
         </p>
         <p>
           <label>
-            CNIC <input value={form.cnic} onChange={(e) => update("cnic", e.target.value)} placeholder="42101-1234567-1" />
+            CNIC <input value={form.cnic} onChange={(e) => update("cnic", formatCnic(e.target.value))} placeholder="42101-1234567-1" />
           </label>
         </p>
         <p>
