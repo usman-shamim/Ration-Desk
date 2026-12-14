@@ -86,10 +86,10 @@ describe("Feature 4: Monthly report", () => {
     });
   });
 
-  it("R25-a: an unserved eligible family is listed", () => {
+  it("R25-a: unserved eligible families are listed in registration order", () => {
     const desk = deskWithEveryone();
     desk.distribute(ORANGI.cnic, "2026-12-05");
-    expect(desk.getMonthlyReport("2026-12").notServed).toEqual([WAITING.cnic]);
+    expect(desk.getMonthlyReport("2026-12").notServed).toEqual([MALIR.cnic, WAITING.cnic]);
   });
 
   it("R25-b: a served family is not listed", () => {
@@ -129,7 +129,7 @@ describe("Feature 4: Monthly report", () => {
     expect(lines).toContain("Item,Used");
     expect(lines).toContain("flour,20");
     expect(lines).toContain("CNIC");
-    expect(lines).toContain(maskCnic(ORANGI.cnic));
     expect(lines).toContain(maskCnic(WAITING.cnic));
+    expect(lines).not.toContain(maskCnic(ORANGI.cnic));
   });
 });
