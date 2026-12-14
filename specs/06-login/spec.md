@@ -1,7 +1,7 @@
 # Spec: Login and roles (Level 3, optional)
 
 - Feature: 06 Login
-- Status: Draft
+- Status: Done
 
 > A spec says WHAT and WHY. No code, file names or libraries.
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AREAS, ITEMS, maskCnic, monthlyReportCsv } from "@/lib/ration-desk";
 import type { Family, Item, MonthlyReport } from "@/lib/ration-desk";
+import Header from "../header";
 
 export default function ReportPage() {
   const [families, setFamilies] = useState<Family[]>([]);
@@ -64,6 +65,7 @@ export default function ReportPage() {
       </nav>
 
       <h1>Monthly report</h1>
+      <Header />
 
       <p>
         <label>

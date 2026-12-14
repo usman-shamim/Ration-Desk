@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ITEMS, formatCnic } from "@/lib/ration-desk";
 import type { Item } from "@/lib/ration-desk";
+import Header from "../header";
 
 const UNIT: Record<Item, string> = {
   flour: "kg",
@@ -95,6 +96,7 @@ export default function DistributePage() {
       </nav>
 
       <h1>Distribution day</h1>
+      <Header />
 
       <form onSubmit={submit}>
         <p>

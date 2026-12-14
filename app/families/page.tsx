@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AREAS, formatCnic, maskCnic } from "@/lib/ration-desk";
 import type { Family, FamilyInput, Status } from "@/lib/ration-desk";
+import Header from "../header";
 
 const STATUS_LABEL: Record<Status, string> = {
   eligible: "Eligible",
@@ -37,6 +38,7 @@ export default function FamiliesPage() {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [role, setRole] = useState<"supervisor" | "volunteer">("volunteer");
 
   async function loadFamilies() {
     try {
@@ -54,7 +56,32 @@ export default function FamiliesPage() {
 
   useEffect(() => {
     void loadFamilies();
+    void (async () => {
+      try {
+        const response = await fetch("/api/me");
+        const data = await response.json();
+        if (data.ok && data.role === "supervisor") setRole("supervisor");
+      } catch {
+        // A volunteer by default; the server still decides on approval.
+      }
+    })();
   }, []);
+
+  async function approve(cnic: string) {
+    try {
+      const response = await fetch(`/api/families/${encodeURIComponent(cnic)}/approve`, { method: "POST" });
+      const data = await response.json();
+      if (!data.ok) {
+        setError(data.error ?? "The family was not approved.");
+        return;
+      }
+      setError("");
+      setMessage(`Approved ${maskCnic(cnic)}. The family is now eligible.`);
+      await loadFamilies();
+    } catch {
+      setError("The database cannot be reached right now.");
+    }
+  }
 
   function update(field: keyof FormState, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -101,6 +128,7 @@ export default function FamiliesPage() {
 
       <h1>Families</h1>
 
+      <Header />
       <form onSubmit={submit}>
         <p>
           <label>
@@ -144,6 +172,36 @@ export default function FamiliesPage() {
 
       {error !== "" && <p role="alert">{error}</p>}
       {message !== "" && <p>{message}</p>}
+
+      {role === "supervisor" && families.some((family) => family.status === "review") && (
+        <>
+          <h2>Waiting for review</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>CNIC</th>
+                <th>Area</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {families
+                .filter((family) => family.status === "review")
+                .map((family) => (
+                  <tr key={family.cnic}>
+                    <td>{family.name}</td>
+                    <td>{maskCnic(family.cnic)}</td>
+                    <td>{family.area}</td>
+                    <td>
+                      <button onClick={() => approve(family.cnic)}>Approve</button>
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </>
+      )}
 
       <h2>Registered families</h2>
       {families.length === 0 ? (

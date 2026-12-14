@@ -54,6 +54,22 @@ export async function insertFamily(family: Family): Promise<void> {
   }
 }
 
+export async function approveFamily(cnic: string, supervisorEmail: string): Promise<boolean> {
+  const pool = new Pool({ connectionString: connectionString() });
+  try {
+    const result = await pool.query(
+      `update families
+          set status = 'eligible', approved_by = $2, approved_at = now()
+        where cnic = $1 and status = 'review'
+        returning cnic`,
+      [cnic, supervisorEmail],
+    );
+    return result.rowCount === 1;
+  } finally {
+    await pool.end();
+  }
+}
+
 export async function setStock(item: Item, quantity: number): Promise<void> {
   const pool = new Pool({ connectionString: connectionString() });
   try {

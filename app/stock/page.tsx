@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ITEMS, packageFor } from "@/lib/ration-desk";
 import type { Item } from "@/lib/ration-desk";
+import Header from "../header";
 
 const UNIT: Record<Item, string> = {
   flour: "kg",
@@ -80,6 +81,7 @@ export default function StockPage() {
       </nav>
 
       <h1>Stock</h1>
+      <Header />
 
       <form onSubmit={submit}>
         <p>

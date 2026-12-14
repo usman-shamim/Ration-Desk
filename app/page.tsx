@@ -1,3 +1,5 @@
+import Header from "./header";
+
 export default function Home() {
   return (
     <main>
@@ -7,6 +9,7 @@ export default function Home() {
       </nav>
 
       <h1>Ration Desk</h1>
+      <Header />
       <p>Use the menu to register families and give monthly ration.</p>
     </main>
   );
