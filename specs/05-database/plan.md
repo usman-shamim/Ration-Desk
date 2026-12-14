@@ -26,7 +26,7 @@ families(cnic text primary key, name text, phone text, area text,
          members int, income int, status text, registered_at timestamptz default now())
 stock(item text primary key, quantity int not null default 0 check (quantity >= 0))
 rations(id bigserial primary key, slip text unique, cnic text references families(cnic),
-        given_on date not null, month text generated always as (to_char(given_on, 'YYYY-MM')) stored,
+        given_on date not null, month text not null, -- written by the server as YYYY-MM
         flour int, rice int, sugar int, oil int, daal int,
         unique (cnic, month))
 desk_state(id int primary key check (id = 1), slip_count int not null default 0)

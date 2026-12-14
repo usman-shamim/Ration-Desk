@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AREAS, createRationDesk, formatCnic, maskCnic } from "@/lib/ration-desk";
+import { AREAS, formatCnic, maskCnic } from "@/lib/ration-desk";
 import type { Family, FamilyInput, Status } from "@/lib/ration-desk";
-
-const STORAGE_KEY = "ration-desk";
 
 const STATUS_LABEL: Record<Status, string> = {
   eligible: "Eligible",
@@ -35,25 +33,34 @@ function toNumber(value: string): number {
 }
 
 export default function FamiliesPage() {
-  const [desk, setDesk] = useState(() => createRationDesk());
   const [families, setFamilies] = useState<Family[]>([]);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  async function loadFamilies() {
+    try {
+      const response = await fetch("/api/families");
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        setError(data.error ?? "The database cannot be reached right now.");
+        return;
+      }
+      setFamilies(data.families as Family[]);
+    } catch {
+      setError("The database cannot be reached right now.");
+    }
+  }
+
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return;
-    const loaded = createRationDesk(JSON.parse(saved));
-    setDesk(loaded);
-    setFamilies((loaded.getData() as { families: Family[] }).families);
+    void loadFamilies();
   }, []);
 
   function update(field: keyof FormState, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
-  function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
     const input: FamilyInput = {
       name: form.name,
@@ -63,17 +70,26 @@ export default function FamiliesPage() {
       members: toNumber(form.members),
       income: toNumber(form.income),
     };
-    const result = desk.registerFamily(input);
-    if (!result.ok) {
-      setError(result.error);
-      setMessage("");
-      return;
+
+    try {
+      const response = await fetch("/api/families", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      });
+      const result = await response.json();
+      if (!result.ok) {
+        setError(result.error ?? "The family was not saved.");
+        setMessage("");
+        return;
+      }
+      setError("");
+      setMessage(`Saved. Status: ${STATUS_LABEL[result.status as Status]}.`);
+      setForm(EMPTY_FORM);
+      await loadFamilies();
+    } catch {
+      setError("The database cannot be reached right now.");
     }
-    setError("");
-    setMessage(`Saved. Status: ${STATUS_LABEL[result.status]}.`);
-    setFamilies((desk.getData() as { families: Family[] }).families);
-    setForm(EMPTY_FORM);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(desk.getData()));
   }
 
   return (

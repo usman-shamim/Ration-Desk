@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ITEMS, createRationDesk, packageFor } from "@/lib/ration-desk";
+import { ITEMS, packageFor } from "@/lib/ration-desk";
 import type { Item } from "@/lib/ration-desk";
-
-const STORAGE_KEY = "ration-desk";
 
 const UNIT: Record<Item, string> = {
   flour: "kg",
@@ -19,7 +17,6 @@ type Stock = Record<Item, number>;
 const EMPTY_STOCK: Stock = { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
 
 export default function StockPage() {
-  const [desk, setDesk] = useState(() => createRationDesk());
   const [stock, setStock] = useState<Stock>(EMPTY_STOCK);
   const [low, setLow] = useState<Item[]>([...ITEMS]);
   const [item, setItem] = useState<Item>(ITEMS[0]);
@@ -27,30 +24,49 @@ export default function StockPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  async function loadStock() {
+    try {
+      const response = await fetch("/api/stock");
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        setError(data.error ?? "The database cannot be reached right now.");
+        return;
+      }
+      setStock(data.stock as Stock);
+      setLow(data.low as Item[]);
+    } catch {
+      setError("The database cannot be reached right now.");
+    }
+  }
+
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return;
-    const loaded = createRationDesk(JSON.parse(saved));
-    setDesk(loaded);
-    setStock(loaded.getStock());
-    setLow(loaded.getLowStockItems());
+    void loadStock();
   }, []);
 
-  function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
     const amount = quantity.trim() === "" ? NaN : Number(quantity);
-    const result = desk.addStock(item, amount);
-    if (!result.ok) {
-      setError(result.error);
-      setMessage("");
-      return;
+
+    try {
+      const response = await fetch("/api/stock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item, quantity: amount }),
+      });
+      const data = await response.json();
+      if (!data.ok) {
+        setError(data.error ?? "The stock was not added.");
+        setMessage("");
+        return;
+      }
+      setError("");
+      setMessage(`Added ${amount} ${UNIT[item]} of ${item}.`);
+      setStock(data.stock as Stock);
+      setLow(data.low as Item[]);
+      setQuantity("");
+    } catch {
+      setError("The database cannot be reached right now.");
     }
-    setError("");
-    setMessage(`Added ${amount} ${UNIT[item]} of ${item}.`);
-    setStock(desk.getStock());
-    setLow(desk.getLowStockItems());
-    setQuantity("");
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(desk.getData()));
   }
 
   const small = packageFor(4);

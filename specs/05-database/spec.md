@@ -1,7 +1,7 @@
 # Spec: A real database (Level 2, optional)
 
 - Feature: 05 Database
-- Status: Draft
+- Status: Done
 
 > A spec says WHAT and WHY. No code, file names or libraries.
 

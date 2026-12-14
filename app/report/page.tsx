@@ -1,36 +1,50 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AREAS, ITEMS, createRationDesk, maskCnic, monthlyReportCsv } from "@/lib/ration-desk";
+import { AREAS, ITEMS, maskCnic, monthlyReportCsv } from "@/lib/ration-desk";
 import type { Family, Item, MonthlyReport } from "@/lib/ration-desk";
 
-const STORAGE_KEY = "ration-desk";
-
 export default function ReportPage() {
-  const [desk, setDesk] = useState(() => createRationDesk());
   const [families, setFamilies] = useState<Family[]>([]);
   const [month, setMonth] = useState("");
   const [report, setReport] = useState<MonthlyReport | null>(null);
+  const [error, setError] = useState("");
 
-  function show(data: ReturnType<typeof createRationDesk>, value: string) {
-    setReport(/^\d{4}-\d{2}$/.test(value) ? data.getMonthlyReport(value) : null);
+  async function show(value: string) {
+    if (!/^\d{4}-\d{2}$/.test(value)) {
+      setReport(null);
+      return;
+    }
+    try {
+      const response = await fetch(`/api/report?month=${encodeURIComponent(value)}`);
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        setError(data.error ?? "The database cannot be reached right now.");
+        setReport(null);
+        return;
+      }
+      setError("");
+      setReport(data.report as MonthlyReport);
+    } catch {
+      setError("The database cannot be reached right now.");
+    }
   }
 
   useEffect(() => {
-    setMonth(new Date().toISOString().slice(0, 7));
+    const thisMonth = new Date().toISOString().slice(0, 7);
+    setMonth(thisMonth);
+    void show(thisMonth);
 
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return;
-    const loaded = createRationDesk(JSON.parse(saved));
-    setDesk(loaded);
-    setFamilies((loaded.getData() as { families: Family[] }).families);
-    show(loaded, new Date().toISOString().slice(0, 7));
+    void (async () => {
+      try {
+        const response = await fetch("/api/families");
+        const data = await response.json();
+        if (response.ok && data.ok) setFamilies(data.families as Family[]);
+      } catch {
+        setError("The database cannot be reached right now.");
+      }
+    })();
   }, []);
-
-  function changeMonth(value: string) {
-    setMonth(value);
-    show(desk, value);
-  }
 
   function download() {
     if (!report) return;
@@ -53,9 +67,19 @@ export default function ReportPage() {
 
       <p>
         <label>
-          Month <input type="month" value={month} onChange={(e) => changeMonth(e.target.value)} />
+          Month{" "}
+          <input
+            type="month"
+            value={month}
+            onChange={(e) => {
+              setMonth(e.target.value);
+              void show(e.target.value);
+            }}
+          />
         </label>
       </p>
+
+      {error !== "" && <p role="alert">{error}</p>}
 
       {report && (
         <>
