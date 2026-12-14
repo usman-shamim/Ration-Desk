@@ -31,7 +31,7 @@ export default function Header() {
   }
 
   return (
-    <p>
+    <p className="signed-in">
       Signed in: {me.email} ({me.role}) <button onClick={signOut}>Sign out</button>
     </p>
   );

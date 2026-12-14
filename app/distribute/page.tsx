@@ -15,8 +15,6 @@ const UNIT: Record<Item, string> = {
 
 type Stock = Record<Item, number>;
 
-const EMPTY_STOCK: Stock = { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
-
 type Slip = {
   slip: string;
   name: string;
@@ -28,12 +26,13 @@ type Slip = {
 };
 
 export default function DistributePage() {
-  const [stock, setStock] = useState<Stock>(EMPTY_STOCK);
-  const [low, setLow] = useState<Item[]>([...ITEMS]);
+  const [stock, setStock] = useState<Stock | null>(null);
+  const [low, setLow] = useState<Item[] | null>(null);
   const [cnic, setCnic] = useState("");
   const [date, setDate] = useState("");
   const [slip, setSlip] = useState<Slip | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setDate(new Date().toISOString().slice(0, 10));
@@ -50,6 +49,8 @@ export default function DistributePage() {
         setLow(data.low as Item[]);
       } catch {
         setError("The database cannot be reached right now.");
+      } finally {
+        setLoading(false);
       }
     })();
   }, []);
@@ -89,9 +90,10 @@ export default function DistributePage() {
   }
 
   return (
-    <main>
-      <nav>
-        <a href="/">Home</a> · <a href="/families">Families</a> · <a href="/stock">Stock</a> ·{" "}
+    <main id="main">
+      <nav aria-label="Primary">
+        <a className="brand" href="/">Ration Desk</a>
+        <a href="/families">Families</a> · <a href="/stock">Stock</a> ·{" "}
         <a href="/distribute">Distribution</a> · <a href="/report">Report</a>
       </nav>
 
@@ -103,6 +105,7 @@ export default function DistributePage() {
           <label>
             CNIC{" "}
             <input
+              inputMode="numeric"
               value={cnic}
               onChange={(e) => setCnic(formatCnic(e.target.value))}
               placeholder="42101-1234567-1"
@@ -120,7 +123,7 @@ export default function DistributePage() {
       {error !== "" && <p role="alert">{error}</p>}
 
       {slip && (
-        <section>
+        <section role="status">
           <h2>Slip {slip.slip}</h2>
           <p>
             {slip.name} · {slip.cnic} · {slip.area}
@@ -139,14 +142,24 @@ export default function DistributePage() {
       )}
 
       <h2>Stock now</h2>
-      <ul>
-        {ITEMS.map((item) => (
-          <li key={item}>
-            {item}: {stock[item]} {UNIT[item]}
-          </li>
-        ))}
-      </ul>
-      {low.length > 0 && <p role="status">Running low: {low.join(", ")}.</p>}
+      {loading || stock === null ? (
+        <p role="status">Checking stock…</p>
+      ) : (
+        <>
+          <ul>
+            {ITEMS.map((item) => (
+              <li key={item}>
+                {item}: {stock[item]} {UNIT[item]}
+              </li>
+            ))}
+          </ul>
+          {low !== null && low.length > 0 && (
+            <p className="low-stock" role="status">
+              Running low: {low.join(", ")}.
+            </p>
+          )}
+        </>
+      )}
     </main>
   );
 }

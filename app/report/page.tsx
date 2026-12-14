@@ -58,9 +58,10 @@ export default function ReportPage() {
   }
 
   return (
-    <main>
-      <nav>
-        <a href="/">Home</a> · <a href="/families">Families</a> · <a href="/stock">Stock</a> ·{" "}
+    <main id="main">
+      <nav aria-label="Primary">
+        <a className="brand" href="/">Ration Desk</a>
+        <a href="/families">Families</a> · <a href="/stock">Stock</a> ·{" "}
         <a href="/distribute">Distribution</a> · <a href="/report">Report</a>
       </nav>
 
@@ -83,45 +84,53 @@ export default function ReportPage() {
 
       {error !== "" && <p role="alert">{error}</p>}
 
+      {!report && month !== "" && <p role="status">Loading the report…</p>}
+
       {report && (
         <>
           <p>Families served: {report.familiesServed}</p>
 
           <h2>By area</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Area</th>
-                <th>Families served</th>
-              </tr>
-            </thead>
-            <tbody>
-              {AREAS.map((area) => (
-                <tr key={area}>
-                  <td>{area}</td>
-                  <td>{report.byArea[area]}</td>
+          <div className="table-scroll">
+            <table>
+              <caption>Families served by area</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Area</th>
+                  <th scope="col">Families served</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {AREAS.map((area) => (
+                  <tr key={area}>
+                    <td>{area}</td>
+                    <td>{report.byArea[area]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <h2>Stock used</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Used</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ITEMS.map((item: Item) => (
-                <tr key={item}>
-                  <td>{item}</td>
-                  <td>{report.stockUsed[item]}</td>
+          <div className="table-scroll">
+            <table>
+              <caption>Stock used this month</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col">Used</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {ITEMS.map((item: Item) => (
+                  <tr key={item}>
+                    <td>{item}</td>
+                    <td>{report.stockUsed[item]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <h2>Eligible families not served</h2>
           {report.notServed.length === 0 ? (

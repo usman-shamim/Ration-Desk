@@ -25,18 +25,31 @@ export default function SignInPage() {
   }
 
   return (
-    <main>
+    <main id="main">
       <h1>Sign in</h1>
 
       <form onSubmit={submit}>
         <p>
           <label>
-            Email <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            Email{" "}
+            <input
+              type="email"
+              autoComplete="email"
+              spellCheck={false}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </label>
         </p>
         <p>
           <label>
-            Password <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            Password{" "}
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </label>
         </p>
         <button type="submit">Sign in</button>

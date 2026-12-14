@@ -26,23 +26,37 @@ export default function SignUpPage() {
   }
 
   return (
-    <main>
+    <main id="main">
       <h1>Create an account</h1>
 
       <form onSubmit={submit}>
         <p>
           <label>
-            Name <input value={name} onChange={(e) => setName(e.target.value)} />
+            Name{" "}
+            <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
           </label>
         </p>
         <p>
           <label>
-            Email <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            Email{" "}
+            <input
+              type="email"
+              autoComplete="email"
+              spellCheck={false}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </label>
         </p>
         <p>
           <label>
-            Password <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            Password{" "}
+            <input
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </label>
         </p>
         <button type="submit">Create account</button>
