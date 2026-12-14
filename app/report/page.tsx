@@ -88,7 +88,9 @@ export default function ReportPage() {
 
       {report && (
         <>
-          <p>Families served: {report.familiesServed}</p>
+          <p className="metric">
+            <span>Families served</span> <strong>{report.familiesServed}</strong>
+          </p>
 
           <h2>By area</h2>
           <div className="table-scroll">
