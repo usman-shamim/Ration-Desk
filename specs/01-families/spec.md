@@ -15,7 +15,7 @@ Volunteers at the welfare desk register each family once, so the same family can
 
 ## 3. Rules
 - R1: A family is saved only with the name of its head.
-- R2: The CNIC must look like 42101-1234567-1: 5 digits, a dash, 7 digits, a dash, 1 digit.
+- R2: The CNIC is 13 digits and is always shown as 42101-1234567-1: 5 digits, a dash, 7 digits, a dash, 1 digit. If the volunteer types or pastes the digits without dashes, the dashes are added automatically. Spaces are ignored.
 - R3: The phone must be 11 digits and start with 03.
 - R4: The area must be one of Naya Nazimabad, Orangi, Korangi, Lyari, Malir.
 - R5: Family members must be a whole number from 1 to 20.
@@ -29,9 +29,10 @@ Volunteers at the welfare desk register each family once, so the same family can
 - R1-a: Given a new desk, when we register a family with an empty name, then it is refused and nothing is saved.
 - R1-b: Given a new desk, when the name is only spaces ("   "), then it is refused and nothing is saved.
 - R1-c: Given a new desk, when the name is "  Rashid Ali  ", then it is saved as "Rashid Ali".
-- R2-a: Given a new desk, when the CNIC is 42101-1234567, then it is refused.
-- R2-b: Given a new desk, when the CNIC is 42101-1234567-11, then it is refused.
-- R2-c: Given a new desk, when the CNIC is 4210112345671, then it is refused.
+- R2-a: Given a new desk, when the CNIC is 42101-1234567 (12 digits), then it is refused.
+- R2-b: Given a new desk, when the CNIC is 42101-1234567-11 (14 digits), then it is refused.
+- R2-c: Given a new desk, when the CNIC is typed as 4210112345671, then it is accepted and saved as 42101-1234567-1.
+- R2-d: Given a new desk, when the CNIC is typed as "42101 1234567 1", then it is accepted and saved as 42101-1234567-1.
 - R3-a: Given a new desk, when the phone has 10 digits (0300123456), then it is refused.
 - R3-b: Given a new desk, when the phone is 04001234567, then it is refused.
 - R3-c: Given a new desk, when the phone is 03001234567, then it is accepted.
@@ -44,6 +45,7 @@ Volunteers at the welfare desk register each family once, so the same family can
 - R6-a: Given a new desk, when income is 20000.5, then it is refused.
 - R6-b: Given a new desk, when income is 0, then it is accepted and the status is eligible.
 - R7-a: Given 42101-1234567-1 is registered, when the same CNIC is registered again, then it is refused and the family count stays 1.
+- R7-b: Given 42101-1234567-1 is registered, when 4210112345671 (the same digits, no dashes) is registered, then it is refused.
 - R8-a: Given income 40,000 and 5 members (exactly 8,000 per person), then the status is eligible.
 - R8-b: Given income 40,005 and 5 members (8,001 per person), then the status is review.
 - R8-c: Given income 60,000 and 5 members (exactly 12,000 per person), then the status is review.
@@ -52,9 +54,9 @@ Volunteers at the welfare desk register each family once, so the same family can
 - R10-a: Given a family with a bad phone, when it is refused, then that CNIC is still not registered.
 
 ## 5. Edge cases
-- A CNIC typed without dashes (4210112345671) is refused: it does not look like the required shape.
+- A CNIC typed with dashes, without dashes, or with spaces between the digits is accepted, but only 13 digits are; 12 or 14 digits are refused.
 - Numbers with a decimal part (2.5 members, 20000.5 rupees) are refused, never rounded.
-- The same CNIC is judged on the exact text, because R2 already forces one shape.
+- The same CNIC is compared on its 13 digits, so a second registration typed differently is still caught.
 - A name made only of spaces is treated as empty.
 - Income 0 is allowed: the family is eligible.
 
@@ -66,8 +68,9 @@ Volunteers at the welfare desk register each family once, so the same family can
 ## 7. Questions and client answers
 | Question | Client's answer |
 |---|---|
-| Is a CNIC typed without dashes refused, or cleaned up first? | (to ask) |
+| Is a CNIC typed without dashes refused, or cleaned up first? | Dashes are added automatically; spaces are ignored. |
 | What happens to a "review" family in this version? | (to ask) |
 
 ## 8. Change log
 - v1 (2026-12-12): first version
+- v2 (2026-12-12): R2 changed after the client answer: the dashes are added automatically, so R2-c and R2-d accept a CNIC typed without dashes or with spaces, and R7 compares the 13 digits.
