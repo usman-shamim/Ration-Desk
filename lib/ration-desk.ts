@@ -56,7 +56,19 @@ export type RationDesk = {
 const CNIC_SHAPE = /^\d{5}-\d{7}-\d$/;
 const PHONE_SHAPE = /^03\d{9}$/;
 
-type SavedData = { families: Family[] };
+const SMALL_PACKAGE: Record<Item, number> = { flour: 10, rice: 5, sugar: 2, oil: 2, daal: 2 };
+const LARGE_PACKAGE: Record<Item, number> = { flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 };
+
+type SavedData = { families: Family[]; stock: Record<Item, number> };
+
+/** What a family of this size gets (R13). */
+export function packageFor(members: number): Record<Item, number> {
+  return { ...(members >= 5 ? LARGE_PACKAGE : SMALL_PACKAGE) };
+}
+
+function emptyStock(): Record<Item, number> {
+  return { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
+}
 
 /** Hides the middle of a CNIC: "42101-1234567-1" becomes "42101-*******-1". */
 export function maskCnic(cnic: string): string {
@@ -93,6 +105,13 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     ? savedFamilies.map((family) => ({ ...family }))
     : [];
 
+  const savedStock = (saved as Partial<SavedData> | undefined)?.stock;
+  const stock = emptyStock();
+  for (const item of ITEMS) {
+    const value = savedStock?.[item];
+    if (typeof value === "number") stock[item] = value;
+  }
+
   return {
     registerFamily(input) {
       const name = input.name.trim();
@@ -121,16 +140,21 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return families.find((family) => family.cnic === normalized);
     },
 
-    addStock() {
-      throw new Error("Not built yet");
+    addStock(item, quantity) {
+      if (!(ITEMS as readonly string[]).includes(item)) return fail("Choose one of the five items.");
+      if (!Number.isInteger(quantity) || quantity <= 0) {
+        return fail("Quantity must be a whole number above 0.");
+      }
+      stock[item as Item] += quantity;
+      return { ok: true };
     },
 
     getStock() {
-      throw new Error("Not built yet");
+      return { ...stock };
     },
 
     getLowStockItems() {
-      throw new Error("Not built yet");
+      return ITEMS.filter((item) => stock[item] < SMALL_PACKAGE[item]);
     },
 
     distribute() {
@@ -142,7 +166,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     },
 
     getData() {
-      return { families: families.map((family) => ({ ...family })) };
+      return { families: families.map((family) => ({ ...family })), stock: { ...stock } };
     },
   };
 }

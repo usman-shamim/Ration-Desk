@@ -1,7 +1,7 @@
 # Spec: Stock of the five items
 
 - Feature: 02 Stock
-- Status: Checked
+- Status: Done
 
 > A spec says WHAT and WHY. No code, file names or libraries.
 

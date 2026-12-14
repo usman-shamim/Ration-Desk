@@ -79,7 +79,7 @@ export default function FamiliesPage() {
   return (
     <main>
       <nav>
-        <a href="/">Home</a> · <a href="/families">Families</a>
+        <a href="/">Home</a> · <a href="/families">Families</a> · <a href="/stock">Stock</a>
       </nav>
 
       <h1>Families</h1>
