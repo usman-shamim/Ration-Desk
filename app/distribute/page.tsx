@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ITEMS, createRationDesk, formatCnic, maskCnic, packageFor } from "@/lib/ration-desk";
+import { ITEMS, formatCnic } from "@/lib/ration-desk";
 import type { Item } from "@/lib/ration-desk";
-
-const STORAGE_KEY = "ration-desk";
 
 const UNIT: Record<Item, string> = {
   flour: "kg",
@@ -29,7 +27,6 @@ type Slip = {
 };
 
 export default function DistributePage() {
-  const [desk, setDesk] = useState(() => createRationDesk());
   const [stock, setStock] = useState<Stock>(EMPTY_STOCK);
   const [low, setLow] = useState<Item[]>([...ITEMS]);
   const [cnic, setCnic] = useState("");
@@ -39,38 +36,55 @@ export default function DistributePage() {
 
   useEffect(() => {
     setDate(new Date().toISOString().slice(0, 10));
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return;
-    const loaded = createRationDesk(JSON.parse(saved));
-    setDesk(loaded);
-    setStock(loaded.getStock());
-    setLow(loaded.getLowStockItems());
+
+    void (async () => {
+      try {
+        const response = await fetch("/api/stock");
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+          setError(data.error ?? "The database cannot be reached right now.");
+          return;
+        }
+        setStock(data.stock as Stock);
+        setLow(data.low as Item[]);
+      } catch {
+        setError("The database cannot be reached right now.");
+      }
+    })();
   }, []);
 
-  function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
-    const result = desk.distribute(cnic, date);
-    if (!result.ok) {
-      setError(result.error);
-      setSlip(null);
-      return;
-    }
 
-    const family = desk.getFamily(cnic);
-    setError("");
-    setSlip({
-      slip: result.slip,
-      name: family?.name ?? "",
-      cnic: maskCnic(formatCnic(cnic)),
-      area: family?.area ?? "",
-      date,
-      size: (family?.members ?? 0) >= 5 ? "Large" : "Small",
-      amounts: result.package,
-    });
-    setStock(desk.getStock());
-    setLow(desk.getLowStockItems());
-    setCnic("");
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(desk.getData()));
+    try {
+      const response = await fetch("/api/distribute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cnic, date }),
+      });
+      const data = await response.json();
+      if (!data.ok) {
+        setError(data.error ?? "The ration was not given.");
+        setSlip(null);
+        return;
+      }
+
+      setError("");
+      setSlip({
+        slip: data.slip,
+        name: data.family.name,
+        cnic: data.family.cnic,
+        area: data.family.area,
+        date,
+        size: data.family.members >= 5 ? "Large" : "Small",
+        amounts: data.package as Record<Item, number>,
+      });
+      setStock(data.stock as Stock);
+      setLow(data.low as Item[]);
+      setCnic("");
+    } catch {
+      setError("The database cannot be reached right now.");
+    }
   }
 
   return (
