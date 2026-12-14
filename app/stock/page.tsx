@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ITEMS, packageFor } from "@/lib/ration-desk";
 import type { Item } from "@/lib/ration-desk";
+import Header from "../header";
 
 const UNIT: Record<Item, string> = {
   flour: "kg",
@@ -14,17 +15,17 @@ const UNIT: Record<Item, string> = {
 
 type Stock = Record<Item, number>;
 
-const EMPTY_STOCK: Stock = { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
-
 export default function StockPage() {
-  const [stock, setStock] = useState<Stock>(EMPTY_STOCK);
-  const [low, setLow] = useState<Item[]>([...ITEMS]);
+  const [stock, setStock] = useState<Stock | null>(null);
+  const [low, setLow] = useState<Item[] | null>(null);
   const [item, setItem] = useState<Item>(ITEMS[0]);
   const [quantity, setQuantity] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   async function loadStock() {
+    setLoading(true);
     try {
       const response = await fetch("/api/stock");
       const data = await response.json();
@@ -36,6 +37,8 @@ export default function StockPage() {
       setLow(data.low as Item[]);
     } catch {
       setError("The database cannot be reached right now.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -73,13 +76,15 @@ export default function StockPage() {
   const large = packageFor(5);
 
   return (
-    <main>
-      <nav>
-        <a href="/">Home</a> · <a href="/families">Families</a> · <a href="/stock">Stock</a> ·{" "}
+    <main id="main">
+      <nav aria-label="Primary">
+        <a className="brand" href="/">Ration Desk</a>
+        <a href="/families">Families</a> · <a href="/stock">Stock</a> ·{" "}
         <a href="/distribute">Distribution</a> · <a href="/report">Report</a>
       </nav>
 
       <h1>Stock</h1>
+      <Header />
 
       <form onSubmit={submit}>
         <p>
@@ -96,61 +101,84 @@ export default function StockPage() {
         </p>
         <p>
           <label>
-            Quantity <input value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+            Quantity{" "}
+            <input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
           </label>
         </p>
         <button type="submit">Add stock</button>
       </form>
 
       {error !== "" && <p role="alert">{error}</p>}
-      {message !== "" && <p>{message}</p>}
+      {message !== "" && (
+        <p className="notice" role="status">
+          {message}
+        </p>
+      )}
 
-      <table>
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ITEMS.map((name) => (
-            <tr key={name}>
-              <td>{name}</td>
-              <td>
-                {stock[name]} {UNIT[name]}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {loading || stock === null ? (
+        <p role="status">Checking stock…</p>
+      ) : (
+        <>
+          <div className="table-scroll">
+            <table>
+              <caption>Stock on hand</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ITEMS.map((name) => (
+                  <tr key={name}>
+                    <td>{name}</td>
+                    <td>
+                      {stock[name]} {UNIT[name]}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-      {low.length > 0 && <p role="status">Running low: {low.join(", ")}.</p>}
+          {low !== null && low.length > 0 && (
+            <p className="low-stock" role="status">
+              Running low: {low.join(", ")}.
+            </p>
+          )}
+        </>
+      )}
 
       <h2>Packages</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Package</th>
-            {ITEMS.map((name) => (
-              <th key={name}>{name}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Small (1 to 4 members)</td>
-            {ITEMS.map((name) => (
-              <td key={name}>{small[name]}</td>
-            ))}
-          </tr>
-          <tr>
-            <td>Large (5 or more members)</td>
-            {ITEMS.map((name) => (
-              <td key={name}>{large[name]}</td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table>
+          <caption>Package sizes by family size</caption>
+          <thead>
+            <tr>
+              <th scope="col">Package</th>
+              {ITEMS.map((name) => (
+                <th key={name} scope="col">
+                  {name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Small (1 to 4 members)</td>
+              {ITEMS.map((name) => (
+                <td key={name}>{small[name]}</td>
+              ))}
+            </tr>
+            <tr>
+              <td>Large (5 or more members)</td>
+              {ITEMS.map((name) => (
+                <td key={name}>{large[name]}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </main>
   );
 }
